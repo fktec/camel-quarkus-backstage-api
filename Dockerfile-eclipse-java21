@@ -1,0 +1,26 @@
+# DOCS: 
+# - https://hub.docker.com/_/eclipse-temurin
+
+FROM eclipse-temurin:21-jre-alpine
+
+# RUN localedef -c -f UTF-8 -i pt_BR pt_BR.UTF-8
+# ENV LANGUAGE='en_US:en'
+# ENV LC_ALL='pt_BR.UTF-8'
+# ENV LANG='pt_BR.UTF-8'
+# ENV TZ='America/Sao_Paulo'
+ENV LANGUAGE='pt_BR.UTF-8'
+
+WORKDIR /deployments
+
+COPY --chown=185 target/quarkus-app/lib/ /deployments/lib/
+COPY --chown=185 target/quarkus-app/*.jar /deployments/
+COPY --chown=185 target/quarkus-app/app/ /deployments/app/
+COPY --chown=185 target/quarkus-app/quarkus/ /deployments/quarkus/
+
+EXPOSE 8080
+USER 185
+
+#ENV JAVA_OPTS="-Xmx512m -XX:MaxMetaspaceSize=110m -XX:ReservedCodeCacheSize=45m -XX:CompressedClassSpaceSize=100m -XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40 -XX:+ExitOnOutOfMemoryError -Duser.language=pt -Duser.country=BR"
+ENV JAVA_OPTS_APPEND="-Dquarkus.http.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager"
+
+CMD ["sh", "-c", "java $JAVA_OPTS_APPEND -jar /deployments/quarkus-run.jar "]
